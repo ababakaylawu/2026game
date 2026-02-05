@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ㄅㄆㄇ 聯想王 - 生活篇</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #fef3c7; /* Amber 50 */
+            background-image: radial-gradient(#f59e0b 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .zhuyin-box {
+            text-shadow: 4px 4px 0px rgba(0,0,0,0.1);
+        }
+        
+        .btn-press:active {
+            transform: scale(0.95);
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Hide scrollbar */
+        ::-webkit-scrollbar {
+            width: 0px;
+            background: transparent;
+        }
+
+        /* Digital Clock Font Style */
+        .digital-font {
+            font-variant-numeric: tabular-nums;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center py-8 px-4 select-none">
+
+    <!-- Game Container -->
+    <div class="w-full max-w-4xl bg-white rounded-[3rem] shadow-2xl border-8 border-yellow-500 p-6 md:p-10 relative flex flex-col items-center">
+        
+        <!-- Header -->
+        <div class="text-center">
+            <h1 class="text-5xl md:text-6xl font-black text-yellow-600 tracking-widest">ㄅㄆㄇ 聯想王</h1>
+        </div>
+
+        <!-- Upper Section: Game Area (Centered) -->
+        <!-- 修改: 增加 py-12 讓區塊上下有足夠空間，視覺上會下移並置中 -->
+        <div class="w-full flex flex-col items-center justify-center py-12">
+            
+            <div class="flex justify-center items-center gap-6 mb-8 transform scale-110 md:scale-125 origin-center mt-4">
+                <!-- Left Symbol -->
+                <div class="w-32 h-44 bg-yellow-400 rounded-3xl border-b-[8px] border-yellow-600 flex items-center justify-center" id="box-left">
+                    <span id="symbol-left" class="zhuyin-box text-[6rem] font-black text-white">?</span>
+                </div>
+                
+                <!-- Plus Sign -->
+                <div class="text-yellow-300">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="4">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                    </svg>
+                </div>
+
+                <!-- Right Symbol -->
+                <div class="w-32 h-44 bg-yellow-400 rounded-3xl border-b-[8px] border-yellow-600 flex items-center justify-center" id="box-right">
+                    <span id="symbol-right" class="zhuyin-box text-[6rem] font-black text-white">?</span>
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <button onclick="rollDice()" id="roll-btn" class="btn-press w-full max-w-sm py-4 bg-blue-500 hover:bg-blue-600 text-white font-black text-2xl rounded-2xl border-b-4 border-blue-700 transition-all shadow-lg flex items-center justify-center gap-3 mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                隨機出題
+            </button>
+            
+            <div id="hint-area" class="h-8 w-full text-center flex items-center justify-center">
+                    <button onclick="showHint()" id="hint-btn" disabled class="opacity-0 cursor-default text-yellow-600 text-sm font-bold flex items-center gap-1 hover:text-yellow-800 transition-all">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                    </svg>
+                    看提示
+                </button>
+            </div>
+            <div id="hint-content" class="h-8 w-full text-center mt-1"></div>
+        </div>
+
+        <!-- Timer Section (Bar Style) -->
+        <div class="w-full bg-gray-50 rounded-2xl p-3 border-4 border-gray-100 flex flex-col md:flex-row items-center justify-between gap-4 mb-8 shadow-inner">
+            <div class="flex items-center gap-4 pl-0 md:pl-4">
+                <div class="text-gray-400 font-bold tracking-widest text-sm flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    倒數計時
+                </div>
+                <div id="timer-display" class="digital-font text-5xl font-black text-gray-800 leading-none pb-1">90</div>
+            </div>
+            
+            <div class="flex gap-2 w-full md:w-auto pr-0 md:pr-2">
+                <button onclick="startTimer()" id="btn-start" class="btn-press flex-1 md:flex-none px-6 py-2 bg-green-500 hover:bg-green-600 text-white font-bold rounded-xl border-b-4 border-green-700 shadow-sm text-sm">
+                    開始
+                </button>
+                <button onclick="pauseTimer()" id="btn-pause" class="btn-press flex-1 md:flex-none px-6 py-2 bg-yellow-400 hover:bg-yellow-500 text-white font-bold rounded-xl border-b-4 border-yellow-600 shadow-sm text-sm">
+                    暫停
+                </button>
+                <button onclick="resetTimer()" id="btn-reset" class="btn-press flex-1 md:flex-none px-6 py-2 bg-gray-400 hover:bg-gray-500 text-white font-bold rounded-xl border-b-4 border-gray-600 shadow-sm text-sm">
+                    重置
+                </button>
+            </div>
+        </div>
+
+        <!-- Lower Section: Scoreboard -->
+        <div class="w-full border-t-4 border-yellow-100 pt-6">
+            <div class="flex flex-col md:flex-row gap-6 justify-center">
+                
+                <!-- Team A -->
+                <div class="flex-1 bg-red-50 rounded-2xl p-4 border-2 border-red-100 flex items-center justify-between shadow-sm">
+                    <div class="text-red-800 font-bold text-xl ml-2">甲組</div>
+                    <div class="flex items-center gap-4">
+                        <button onclick="updateScore('A', -1)" class="btn-press w-10 h-10 rounded-full bg-white border-2 border-red-200 text-red-400 font-black text-xl hover:bg-red-100 flex items-center justify-center pb-1">-</button>
+                        <span id="score-a" class="text-5xl font-black text-red-600 w-20 text-center digital-font">0</span>
+                        <button onclick="updateScore('A', 1)" class="btn-press w-10 h-10 rounded-full bg-red-500 border-b-4 border-red-700 text-white font-black text-xl hover:bg-red-600 flex items-center justify-center pb-1 shadow-md">+</button>
+                    </div>
+                </div>
+
+                <!-- Team B -->
+                <div class="flex-1 bg-blue-50 rounded-2xl p-4 border-2 border-blue-100 flex items-center justify-between shadow-sm">
+                    <div class="text-blue-800 font-bold text-xl ml-2">乙組</div>
+                    <div class="flex items-center gap-4">
+                        <button onclick="updateScore('B', -1)" class="btn-press w-10 h-10 rounded-full bg-white border-2 border-blue-200 text-blue-400 font-black text-xl hover:bg-blue-100 flex items-center justify-center pb-1">-</button>
+                        <span id="score-b" class="text-5xl font-black text-blue-600 w-20 text-center digital-font">0</span>
+                        <button onclick="updateScore('B', 1)" class="btn-press w-10 h-10 rounded-full bg-blue-500 border-b-4 border-blue-700 text-white font-black text-xl hover:bg-blue-600 flex items-center justify-center pb-1 shadow-md">+</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // 嚴選海量詞彙資料庫 (生活用品加強版)
+        const dictionaryVerifiedDB = [
+            // 日常物品 - 杯子、包子、被子
+            { initials: ['ㄅ', 'ㄗ'], examples: ['杯子', '包子', '被子', '鼻子', '脖子', '簿子', '班長', '包裝'] },
+            // 移除了 ㄆㄗ
+            // 日常物品 - 麵包、抹布、棉被 (移除了 民幣，新增 門把)
+            { initials: ['ㄇ', 'ㄅ'], examples: ['麵包', '抹布', '棉被', '毛筆', '門板', '明白', '漫步', '門把'] },
+            // 日常物品 - 褲子、筷子、釦子
+            { initials: ['ㄎ', 'ㄗ'], examples: ['褲子', '筷子', '釦子', '框子', '凱子', '捆子', '課子'] },
+            // 日常物品 - 鞋子、箱子、蝦子
+            { initials: ['ㄒ', 'ㄗ'], examples: ['鞋子', '箱子', '蝦子', '袖子', '席子', '巷子', '瞎子', '寫字'] },
+            // 日常物品 - 桌子、竹子
+            { initials: ['ㄓ', 'ㄗ'], examples: ['桌子', '種子', '竹子', '珠子', '爪子', '鐲子', '柱子', '姪子'] },
+            // 日常物品 - 櫃子、罐子
+            { initials: ['ㄍ', 'ㄗ'], examples: ['罐子', '櫃子', '鴿子', '棍子', '鉤子', '瓜子', '公子', '稿子'] },
+            // 日常物品 - 襪子、蚊子 (新增 ㄨ 開頭)
+            { initials: ['ㄨ', 'ㄗ'], examples: ['襪子', '蚊子', '屋子', '網子', '丸子', '王子', '舞姿', '位置'] },
+            // 日常物品 - 衣服 (新增 ㄧ 開頭)
+            { initials: ['ㄧ', 'ㄈ'], examples: ['衣服', '緣分', '藥方', '預防', '孕婦', '音符', '姨父', '約法'] },
+            // 日常物品 - 雨傘、浴室 (新增 ㄩ 開頭，修正重複的浴室為雨水)
+            { initials: ['ㄩ', 'ㄕ'], examples: ['浴室', '鑰匙', '原始', '預售', '運勢', '隕石', '雨水', '演示'] },
+            
+            // 食物與生活 - 蛋糕、冬瓜
+            { initials: ['ㄉ', 'ㄍ'], examples: ['蛋糕', '冬瓜', '豆乾', '燈光', '大哥', '德國', '帝國', '禱告'] },
+            // 食物與生活 - 漢堡、黑板
+            { initials: ['ㄏ', 'ㄅ'], examples: ['漢堡', '黑板', '夥伴', '環保', '海報', '湖北', '互補', '回報'] },
+            // 食物與生活 - 手機、水餃
+            { initials: ['ㄕ', 'ㄐ'], examples: ['手機', '水餃', '書籍', '睡覺', '時間', '世界', '暑假', '設計'] },
+            // 生活動作 - 吃飯、廚房
+            { initials: ['ㄔ', 'ㄈ'], examples: ['吃飯', '廚房', '處罰', '出發', '重複', '處分', '車費', '赤腳'] },
+            // 生活用品 - 鉛筆、錢包 (移除了 千倍，新增 牆壁)
+            { initials: ['ㄑ', 'ㄅ'], examples: ['鉛筆', '錢包', '全部', '區別', '淺薄', '起步', '牆壁', '球棒'] },
+            // 雜物與其他 - 垃圾
+            { initials: ['ㄌ', 'ㄐ'], examples: ['垃圾', '邏輯', '累積', '冷靜', '連接', '了解', '立即', '鄰居'] },
+            // 家人與生活 - 姊姊、家具
+            { initials: ['ㄐ', 'ㄐ'], examples: ['姊姊', '家具', '經濟', '拒絕', '積極', '季節', '解決', '究竟'] },
+            // 交通與旅行 - 飛機、風景
+            { initials: ['ㄈ', 'ㄐ'], examples: ['飛機', '風景', '附近', '房間', '放假', '反擊', '分解', '發掘'] },
+            // 用品 - 冰箱、背心
+            { initials: ['ㄅ', 'ㄒ'], examples: ['冰箱', '背心', '補習', '表現', '保險', '百姓', '不幸', '筆心'] }
+        ];
+
+        // 增加了 ㄧ, ㄨ, ㄩ 讓詞彙更豐富
+        const allInitials = ['ㄅ','ㄆ','ㄇ','ㄈ','ㄉ','ㄊ','ㄋ','ㄌ','ㄍ','ㄎ','ㄏ','ㄐ','ㄑ','ㄒ','ㄓ','ㄔ','ㄕ','ㄖ','ㄗ','ㄘ','ㄙ','ㄧ','ㄨ','ㄩ'];
+
+        let isRolling = false;
+        let currentPair = null;
+        
+        // 音效 Context
+        let audioCtx;
+
+        // Timer Variables
+        let timerInterval;
+        let timeLeft = 90;
+        let isTimerRunning = false;
+
+        // Score Variables
+        let scoreA = 0;
+        let scoreB = 0;
+
+        // Elements
+        const leftBox = document.getElementById('symbol-left');
+        const rightBox = document.getElementById('symbol-right');
+        const rollBtn = document.getElementById('roll-btn');
+        const hintBtn = document.getElementById('hint-btn');
+        const hintContent = document.getElementById('hint-content');
+        const timerDisplay = document.getElementById('timer-display');
+        const scoreADisplay = document.getElementById('score-a');
+        const scoreBDisplay = document.getElementById('score-b');
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        // 滾動音效
+        function playTickSound() {
+            if (!audioCtx) return;
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            oscillator.type = 'triangle'; 
+            oscillator.frequency.setValueAtTime(200, audioCtx.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(50, audioCtx.currentTime + 0.05);
+            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + 0.05);
+        }
+
+        // 成功音效
+        function playSuccessSound() {
+            if (!audioCtx) return;
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(523.25, audioCtx.currentTime); 
+            oscillator.frequency.exponentialRampToValueAtTime(1046.5, audioCtx.currentTime + 0.1); 
+            gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 1.2);
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + 1.2);
+        }
+
+        // 時間到音效
+        function playTimeoutSound() {
+            if (!audioCtx) return;
+            const now = audioCtx.currentTime;
+            
+            // 叮 - 叮 - 叮
+            [0, 0.3, 0.6].forEach(offset => {
+                const oscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(880, now + offset); 
+                gainNode.gain.setValueAtTime(0.3, now + offset);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, now + offset + 0.2);
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                oscillator.start(now + offset);
+                oscillator.stop(now + offset + 0.2);
+            });
+        }
+
+        // 倒數讀秒音效 (最後10秒)
+        function playCountdownTick() {
+            if (!audioCtx) return;
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            
+            // 短促的高音滴答聲
+            oscillator.type = 'triangle'; 
+            oscillator.frequency.setValueAtTime(800, audioCtx.currentTime); 
+            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + 0.05);
+        }
+
+        function getRandomItem(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        // --- Game Logic ---
+
+        function rollDice() {
+            if (isRolling) return;
+            
+            initAudio();
+            isRolling = true;
+            
+            // 重置狀態
+            hintContent.innerHTML = '';
+            hintBtn.disabled = true;
+            hintBtn.classList.add('opacity-0', 'cursor-default');
+            hintBtn.classList.remove('opacity-100', 'cursor-pointer');
+            rollBtn.classList.add('opacity-50', 'cursor-not-allowed');
+
+            // 自動重置計時器
+            resetTimer();
+
+            let elapsed = 0;
+            const duration = 600; 
+            const intervalTime = 50;
+
+            const animInterval = setInterval(() => {
+                leftBox.innerText = getRandomItem(allInitials);
+                rightBox.innerText = getRandomItem(allInitials);
+                playTickSound();
+                elapsed += intervalTime;
+
+                if (elapsed >= duration) {
+                    clearInterval(animInterval);
+                    finalizeRoll();
+                }
+            }, intervalTime);
+        }
+
+        function finalizeRoll() {
+            currentPair = getRandomItem(dictionaryVerifiedDB);
+            leftBox.innerText = currentPair.initials[0];
+            rightBox.innerText = currentPair.initials[1];
+
+            playSuccessSound();
+
+            isRolling = false;
+            rollBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            
+            hintBtn.disabled = false;
+            hintBtn.classList.remove('opacity-0', 'cursor-default');
+            hintBtn.classList.add('opacity-100', 'cursor-pointer');
+        }
+
+        function showHint() {
+            if(!currentPair) return;
+            const shuffled = currentPair.examples.sort(() => 0.5 - Math.random());
+            const selected = shuffled.slice(0, 4);
+            const hintHtml = selected.map(word => 
+                `<span class="inline-block bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full m-1 text-xs font-bold shadow-sm">${word}</span>`
+            ).join('');
+            hintContent.innerHTML = `<div class="fade-in">${hintHtml}</div>`;
+        }
+
+        // --- Timer Logic ---
+
+        function startTimer() {
+            if (isTimerRunning || timeLeft <= 0) return;
+            initAudio(); // Ensure context is ready
+            isTimerRunning = true;
+            document.getElementById('btn-start').classList.add('opacity-50');
+            document.getElementById('btn-pause').classList.remove('opacity-50');
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+
+                // 最後 10 秒播放倒數音效
+                if (timeLeft > 0 && timeLeft <= 10) {
+                    playCountdownTick();
+                }
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    isTimerRunning = false;
+                    playTimeoutSound();
+                    document.getElementById('btn-start').classList.remove('opacity-50');
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            document.getElementById('btn-start').classList.remove('opacity-50');
+            document.getElementById('btn-pause').classList.add('opacity-50');
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            timeLeft = 90;
+            updateTimerDisplay();
+            document.getElementById('btn-start').classList.remove('opacity-50');
+            document.getElementById('btn-pause').classList.remove('opacity-50');
+        }
+
+        function updateTimerDisplay() {
+            timerDisplay.innerText = timeLeft;
+            if (timeLeft <= 10) {
+                timerDisplay.classList.add('text-red-500');
+                timerDisplay.classList.remove('text-gray-800');
+            } else {
+                timerDisplay.classList.add('text-gray-800');
+                timerDisplay.classList.remove('text-red-500');
+            }
+        }
+
+        // --- Score Logic ---
+
+        function updateScore(team, delta) {
+            if (team === 'A') {
+                scoreA += delta;
+                if (scoreA < 0) scoreA = 0;
+                scoreADisplay.innerText = scoreA;
+                // Simple visual feedback
+                scoreADisplay.classList.remove('fade-in');
+                void scoreADisplay.offsetWidth; // trigger reflow
+                scoreADisplay.classList.add('fade-in');
+            } else {
+                scoreB += delta;
+                if (scoreB < 0) scoreB = 0;
+                scoreBDisplay.innerText = scoreB;
+                scoreBDisplay.classList.remove('fade-in');
+                void scoreBDisplay.offsetWidth; 
+                scoreBDisplay.classList.add('fade-in');
+            }
+        }
+    </script>
+</body>
+</html>
